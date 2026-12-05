@@ -160,12 +160,6 @@
   .work-thumb { height: 148px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 3rem; overflow: hidden; }
   .work-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(6,10,28,.35)); pointer-events: none; }
   .work-badge { position: absolute; top: .7rem; left: .7rem; z-index: 1; background: rgba(8,14,36,.72); color: #e6ebf5; font-size: .7rem; padding: .22rem .65rem; border-radius: 999px; }
-  .w1 .work-thumb { background: linear-gradient(135deg, #16235e, #4c1d95 55%, #22d3ee); }
-  .w2 .work-thumb { background: linear-gradient(135deg, #0f3b5c, #1d4ed8 55%, #7dd3fc); }
-  .w3 .work-thumb { background: linear-gradient(135deg, #134e4a, #0f766e 55%, #5eead4); }
-  .w4 .work-thumb { background: linear-gradient(135deg, #3b1d63, #7c3aed 55%, #f472b6); }
-  .w5 .work-thumb { background: linear-gradient(135deg, #3f2410, #b45309 55%, #fcd34d); }
-  .w6 .work-thumb { background: linear-gradient(135deg, #1e293b, #334155 55%, #94a3b8); }
   .w7 .work-thumb { background: linear-gradient(135deg, #0f172a, #1e3a5f 55%, #38bdf8); }
   .work-detail { display: inline-block; padding: .35rem .8rem; border: 1px solid rgba(40,72,168,.55); border-radius: 8px; color: var(--accent2); font-size: .78rem; font-weight: 600; transition: background .2s, border-color .2s; }
   .work-card:hover .work-detail { background: rgba(40,72,168,.18); border-color: var(--accent2); }
@@ -674,62 +668,14 @@
 
     <section id="works" class="reveal">
       <h2 class="sec">我们的<em>作品</em></h2>
-      <p class="sec-sub">灵感落地的地方 —— 图片、视频、文档与代码，都由 BlueprintStudio AI 工作台生成</p>
+      <p class="sec-sub">项目作品展示 —— 点击卡片查看项目详情</p>
       <div class="works-grid">
-        <a class="card work-card w1" href="ai-code.html" target="_blank" rel="noopener">
-          <div class="work-thumb"><span class="work-badge">🖼 AI 生图</span><span class="emoji">🌆</span></div>
-          <div class="work-body">
-            <h3>赛博朋克城市夜景</h3>
-            <p>霓虹灯、细雨与未来感街景，一句话生成的视觉概念图。</p>
-            <div class="work-meta"><span>CogView-3-Flash</span><b>免费模型 ↗</b></div>
-          </div>
-        </a>
-        <a class="card work-card w2" href="ai-code.html" target="_blank" rel="noopener">
-          <div class="work-thumb"><span class="work-badge">🎬 AI 生视频</span><span class="emoji">🛶</span></div>
-          <div class="work-body">
-            <h3>雨中纸船短片</h3>
-            <p>纸船在雨中水面漂流，电影感镜头，由文字直接生成 short video。</p>
-            <div class="work-meta"><span>CogVideoX-Flash</span><b>免费模型 ↗</b></div>
-          </div>
-        </a>
-        <a class="card work-card w3" href="ai-code.html" target="_blank" rel="noopener">
-          <div class="work-thumb"><span class="work-badge">📄 生成文件</span><span class="emoji">📘</span></div>
-          <div class="work-body">
-            <h3>Python 入门笔记</h3>
-            <p>带目录、示例代码和练习的完整学习笔记，一键生成 .md 文件。</p>
-            <div class="work-meta"><span>GLM-4-Flash</span><b>免费模型 ↗</b></div>
-          </div>
-        </a>
-        <a class="card work-card w4" href="ai-code.html" target="_blank" rel="noopener">
-          <div class="work-thumb"><span class="work-badge">💻 代码生成</span><span class="emoji">🧩</span></div>
-          <div class="work-body">
-            <h3>个人作品集网页</h3>
-            <p>响应式单页作品集，含动画与暗色主题，可直接复制使用。</p>
-            <div class="work-meta"><span>GLM-4.7-Flash</span><b>免费模型 ↗</b></div>
-          </div>
-        </a>
-        <a class="card work-card w5" href="ai-code.html" target="_blank" rel="noopener">
-          <div class="work-thumb"><span class="work-badge">🖼 AI 生图</span><span class="emoji">🌌</span></div>
-          <div class="work-body">
-            <h3>星空下的图书馆</h3>
-            <p>穹顶落地窗、悬浮书架与银河，治愈系插画风格视觉稿。</p>
-            <div class="work-meta"><span>CogView-3-Flash</span><b>免费模型 ↗</b></div>
-          </div>
-        </a>
         <a class="card work-card w7" href="https://xiaozongzi-0530.github.io/Chessmate.github.io/" target="_blank" rel="noopener">
           <div class="work-thumb"><span class="work-badge">♟ 项目作品</span><span class="emoji">♟️</span></div>
           <div class="work-body">
             <h3>Chessmate 国际象棋</h3>
             <p>在线国际象棋对弈平台，打开新页面即可查看项目详情与玩法。</p>
             <div class="work-meta"><span>外部项目</span><span class="work-detail">查看详情 →</span></div>
-          </div>
-        </a>
-        <a class="card work-card w6" href="ai-code.html" target="_blank" rel="noopener">
-          <div class="work-thumb"><span class="work-badge">📄 生成文件</span><span class="emoji">🗓️</span></div>
-          <div class="work-body">
-            <h3>一周学习计划</h3>
-            <p>按天拆解的目标、任务清单与复盘模板，生成后即可下载。</p>
-            <div class="work-meta"><span>GLM-Z1-Flash</span><b>免费模型 ↗</b></div>
           </div>
         </a>
       </div>
