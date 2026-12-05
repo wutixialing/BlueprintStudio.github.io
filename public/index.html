@@ -152,6 +152,28 @@
   }
   .badge-open { background: rgba(40,72,168,.15); color: var(--accent2); font-size: .68rem; padding: .15rem .5rem; border-radius: 999px; text-decoration: none; }
 
+  /* ===== 我们的作品展板 ===== */
+  .works-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+  @media (max-width: 900px) { .works-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .works-grid { grid-template-columns: 1fr; } }
+  .work-card { display: block; text-decoration: none; color: inherit; padding: 0; overflow: hidden; }
+  .work-thumb { height: 148px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 3rem; overflow: hidden; }
+  .work-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(6,10,28,.35)); pointer-events: none; }
+  .work-badge { position: absolute; top: .7rem; left: .7rem; z-index: 1; background: rgba(8,14,36,.72); color: #e6ebf5; font-size: .7rem; padding: .22rem .65rem; border-radius: 999px; }
+  .w1 .work-thumb { background: linear-gradient(135deg, #16235e, #4c1d95 55%, #22d3ee); }
+  .w2 .work-thumb { background: linear-gradient(135deg, #0f3b5c, #1d4ed8 55%, #7dd3fc); }
+  .w3 .work-thumb { background: linear-gradient(135deg, #134e4a, #0f766e 55%, #5eead4); }
+  .w4 .work-thumb { background: linear-gradient(135deg, #3b1d63, #7c3aed 55%, #f472b6); }
+  .w5 .work-thumb { background: linear-gradient(135deg, #3f2410, #b45309 55%, #fcd34d); }
+  .w6 .work-thumb { background: linear-gradient(135deg, #1e293b, #334155 55%, #94a3b8); }
+  .work-thumb span.emoji { position: relative; z-index: 1; filter: drop-shadow(0 6px 12px rgba(0,0,0,.35)); }
+  .work-body { padding: 1.1rem 1.2rem 1.25rem; }
+  .work-body h3 { font-size: 1.02rem; margin-bottom: .45rem; }
+  .work-body p { color: var(--muted); font-size: .85rem; line-height: 1.7; min-height: 2.9em; }
+  .work-meta { margin-top: .85rem; display: flex; justify-content: space-between; gap: .5rem; align-items: center; font-size: .75rem; color: var(--muted); }
+  .work-meta b { color: var(--accent2); font-weight: 600; }
+  .works-more { text-align: center; margin-top: 1.8rem; }
+
   .interact { text-align: center; }
     .contact-line { color: var(--muted); line-height: 2.2; }
   .contact-line .email {
@@ -383,6 +405,7 @@
     <a class="brand" href="index.html">Blueprint<span>Studio</span></a>
     <nav>
       <a href="#team">成员</a>
+      <a href="#works">作品</a>
       <a href="forum.html">论坛</a>
       <a href="chat.html">聊天</a>
       <a href="notes.html">笔记</a>
@@ -644,6 +667,62 @@
           <p>写代码、解释代码、排查 Bug，还能 AI 生图、生视频、生成文件（3 天内可下载）。多任务多轮对话，一个工作台全搞定。</p>
         </div>
       </div>
+    </section>
+
+    <section id="works" class="reveal">
+      <h2 class="sec">我们的<em>作品</em></h2>
+      <p class="sec-sub">灵感落地的地方 —— 图片、视频、文档与代码，都由 BlueprintStudio AI 工作台生成</p>
+      <div class="works-grid">
+        <a class="card work-card w1" href="ai-code.html" target="_blank" rel="noopener">
+          <div class="work-thumb"><span class="work-badge">🖼 AI 生图</span><span class="emoji">🌆</span></div>
+          <div class="work-body">
+            <h3>赛博朋克城市夜景</h3>
+            <p>霓虹灯、细雨与未来感街景，一句话生成的视觉概念图。</p>
+            <div class="work-meta"><span>CogView-3-Flash</span><b>免费模型 ↗</b></div>
+          </div>
+        </a>
+        <a class="card work-card w2" href="ai-code.html" target="_blank" rel="noopener">
+          <div class="work-thumb"><span class="work-badge">🎬 AI 生视频</span><span class="emoji">🛶</span></div>
+          <div class="work-body">
+            <h3>雨中纸船短片</h3>
+            <p>纸船在雨中水面漂流，电影感镜头，由文字直接生成 short video。</p>
+            <div class="work-meta"><span>CogVideoX-Flash</span><b>免费模型 ↗</b></div>
+          </div>
+        </a>
+        <a class="card work-card w3" href="ai-code.html" target="_blank" rel="noopener">
+          <div class="work-thumb"><span class="work-badge">📄 生成文件</span><span class="emoji">📘</span></div>
+          <div class="work-body">
+            <h3>Python 入门笔记</h3>
+            <p>带目录、示例代码和练习的完整学习笔记，一键生成 .md 文件。</p>
+            <div class="work-meta"><span>GLM-4-Flash</span><b>免费模型 ↗</b></div>
+          </div>
+        </a>
+        <a class="card work-card w4" href="ai-code.html" target="_blank" rel="noopener">
+          <div class="work-thumb"><span class="work-badge">💻 代码生成</span><span class="emoji">🧩</span></div>
+          <div class="work-body">
+            <h3>个人作品集网页</h3>
+            <p>响应式单页作品集，含动画与暗色主题，可直接复制使用。</p>
+            <div class="work-meta"><span>GLM-4.7-Flash</span><b>免费模型 ↗</b></div>
+          </div>
+        </a>
+        <a class="card work-card w5" href="ai-code.html" target="_blank" rel="noopener">
+          <div class="work-thumb"><span class="work-badge">🖼 AI 生图</span><span class="emoji">🌌</span></div>
+          <div class="work-body">
+            <h3>星空下的图书馆</h3>
+            <p>穹顶落地窗、悬浮书架与银河，治愈系插画风格视觉稿。</p>
+            <div class="work-meta"><span>CogView-3-Flash</span><b>免费模型 ↗</b></div>
+          </div>
+        </a>
+        <a class="card work-card w6" href="ai-code.html" target="_blank" rel="noopener">
+          <div class="work-thumb"><span class="work-badge">📄 生成文件</span><span class="emoji">🗓️</span></div>
+          <div class="work-body">
+            <h3>一周学习计划</h3>
+            <p>按天拆解的目标、任务清单与复盘模板，生成后即可下载。</p>
+            <div class="work-meta"><span>GLM-Z1-Flash</span><b>免费模型 ↗</b></div>
+          </div>
+        </a>
+      </div>
+      <div class="works-more"><a class="btn ghost" href="discover.html">去「发现」广场看更多作品 →</a></div>
     </section>
 
     <section id="team" class="reveal">
