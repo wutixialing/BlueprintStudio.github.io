@@ -13,7 +13,6 @@ import apiReport from "./api-report.js";
 import apiAppeal from "./api-appeal.js";
 import apiAicode from "./api-aicode.js";
 import apiQuota from "./api-quota.js";
-import apiAi from "./api-ai.js";
 import apiAiclean from "./api-aiclean.js";
 import apiFile from "./api-file.js";
 import apiMigrate from "./api-migrate.js";
@@ -27,7 +26,6 @@ const ROUTES = {
   "/api/appeal": apiAppeal,
   "/api/aicode": apiAicode,
   "/api/quota": apiQuota,
-  "/api/ai": apiAi,
   "/api/aiclean": apiAiclean,
   "/api/file": apiFile,
   "/api/migrate": apiMigrate,

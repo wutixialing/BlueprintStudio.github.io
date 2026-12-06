@@ -24,7 +24,7 @@ deno deploy database assign bp-kv --app <你的应用> --org <你的组织>
 ### 3. 配置环境变量（Secrets）
 在 dashboard 或 CLI 里设置（Production context）：
 ```
-GLM_API_KEY       智谱 key（AI 写代码/生图/生视频/文件）
+GLM_API_KEY       智谱 key（AI 写代码）
 GLM_MODERATE_KEY  审核用 key（可用同一个，也可分开）
 CLEAN_SECRET      定时清理校验串（随便一个强随机串）
 ```
