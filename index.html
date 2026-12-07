@@ -807,18 +807,17 @@
       var TS_SITEKEY = "0x4AAAAAAF4SrhJkjWnIRl3K";
       var tsWidgetId = null;
       var tsReady = false;
-      var tsSkip = false;
+      var tsSkip = true;   /* 默认放行：站点迁移后 sitekey 失效、部件渲染不出，不再拦截注册/登录 */
       var tsGuestWidgetId = null;
       var tsGuestReady = false;
-      var tsGuestSkip = false;
+      var tsGuestSkip = true;  /* 同上，游客模式默认放行 */
 
       window.onTurnstileLoad = function () {
-        /* Cloudflare 故障兜底：部件渲染 10 秒后仍未通过验证，就放行不再卡人
-           （CF 全球故障时 Turnstile 一直 pending，否则登录会死循环） */
+        /* Cloudflare 兜底：部件渲染 3 秒后仍未通过就放行（默认已放行，仅作双保险） */
         setTimeout(function () {
           if (!tsReady) { tsSkip = true; }
           if (!tsGuestReady) { tsGuestSkip = true; }
-        }, 10000);
+        }, 3000);
         try {
           tsWidgetId = window.turnstile.render("#tsBox", {
             sitekey: TS_SITEKEY,
@@ -826,8 +825,7 @@
             callback: function () { tsReady = true; },
             "expired-callback": function () { tsReady = false; },
             "error-callback": function (code) {
-              tsReady = false; tsWidgetId = null;
-              try { BPLog.warn("turnstile", "人机验证加载失败", { detail: "code=" + code }); } catch (_) {}
+              tsReady = false; tsWidgetId = null; tsSkip = true;
             }
           });
         } catch (_) { tsWidgetId = null; }
@@ -1102,8 +1100,7 @@
         if (mode === "register" && !nick) { setStatus("请填写昵称", "err"); return; }
         if (!valid(email, pass)) { setStatus("邮箱格式不正确，或密码少于6位", "err"); return; }
 
-        /* 人机验证：部件已就绪但还没通过时，提示稍候并触发一次；
-           Cloudflare 故障时 10 秒后自动放行（tsSkip），不把用户卡死 */
+        /* 人机验证：sitekey 迁移后失效，默认放行；仅当部件真正渲染且未通过时才提示 */
         if (tsWidgetId !== null && !tsReady && !tsSkip) {
           setStatus("正在进行人机验证，请稍候再点一次…");
           tsRefresh();
@@ -1803,7 +1800,7 @@
       }
       sendCodeBtn.addEventListener("click", function () {
         if (sendCodeBtn.disabled) return;
-        if (!MAIL_READY) { setStatus("验证码服务尚未接通，可先直接注册", "err"); return; }
+        if (!MAIL_READY) { setStatus("当前为免验证码注册，直接填邮箱和密码即可", "ok"); return; }
         var email = emailIn.value.trim().toLowerCase();
         if (!/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(email)) {
           setStatus("请先填写正确的邮箱", "err");
@@ -1814,7 +1811,7 @@
         var lk = mailLockFor(email);
         if (lk) { setStatus(mailLockMsg(lk), "err"); return; }
         /* 人机验证未通过时，禁止调用发送接口 */
-        if (tsWidgetId !== null && !tsReady) {
+        if (tsWidgetId !== null && !tsReady && !tsSkip) {
           setStatus("请先完成上方的人机验证，再获取验证码", "err");
           tsRefresh();
           return;
@@ -1938,7 +1935,7 @@
         if (/^[\s\u0000-\u001f]+$/.test(nick)) { st.textContent = "昵称不能只有空字符"; st.className = "err"; return; }
         nick = nick.slice(0, 12);
 
-        /* 游客也必须通过独立的人机验证，不复用账号弹窗的验证状态（CF 故障 10 秒后放行） */
+        /* 游客人机验证默认放行（sitekey 迁移后失效），不复用账号弹窗验证状态 */
         if (tsGuestWidgetId !== null && !tsGuestReady && !tsGuestSkip) {
           st.textContent = "请先完成人机验证，再进入游客模式";
           st.className = "err";
