@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  var API_BASE = "https://blueprintstudio-mail.netlify.app";
+  var API_BASE = "https://blueprintstudio-d5f6u80sab2de6b7-1538470672.ap-shanghai.app.tcloudbase.com";
   var LOG_DB = API_BASE + "/api/data?key=blueprintstudio-logs-v1";
 
   var MAX_KEEP = 100;      /* 云端最多保留 100 条，更早的自动丢弃 */

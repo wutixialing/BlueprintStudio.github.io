@@ -52,7 +52,7 @@ deno deploy --org <你的组织> --app <你的应用> --prod
 ### 6. 前端切换
 把所有页面里的
 ```js
-var BASE = "https://blueprintstudio-mail.netlify.app";
+var BASE = "https://blueprintstudio-d5f6u80sab2de6b7-1538470672.ap-shanghai.app.tcloudbase.com";
 ```
 改成
 ```js

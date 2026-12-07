@@ -12,7 +12,7 @@
 (function (global) {
   "use strict";
 
-  var BASE = "https://blueprintstudio-mail.netlify.app";
+  var BASE = "https://blueprintstudio-d5f6u80sab2de6b7-1538470672.ap-shanghai.app.tcloudbase.com";
   var TOKEN_KEY = "bs_token_v1";
 
   function token() {
