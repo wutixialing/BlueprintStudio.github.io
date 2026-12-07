@@ -32,7 +32,7 @@ const CODE_TTL = 600;                // 验证码有效期 10 分钟
 const MAX_VERIFY_ATTEMPTS = 5;       // 单个验证码最多试 5 次
 
 const ALLOW_ORIGINS = [
-  "https://xiaozongzi-0530.github.io",
+  "https://wutixialing.github.io",
   "http://127.0.0.1:8899",
   "http://localhost:8899"
 ];

@@ -85,7 +85,7 @@ https://bs-verify.你的子域.workers.dev
 ```bash
 curl -X POST https://bs-verify.你的子域.workers.dev/send-code \
   -H "Content-Type: application/json" \
-  -H "Origin: https://xiaozongzi-0530.github.io" \
+  -H "Origin: https://wutixialing.github.io" \
   -d '{"email":"你的邮箱@example.com"}'
 ```
 

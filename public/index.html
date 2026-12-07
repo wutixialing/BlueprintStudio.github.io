@@ -611,7 +611,7 @@
       <div class="btns">
         <a class="btn" href="join.html">联系我们</a>
       </div>
-      <p class="leader-line">工作室室长：小粽子（GitHub: <a href="https://github.com/xiaozongzi-0530" target="_blank" rel="noopener">xiaozongzi-0530</a>）</p>
+      <p class="leader-line">工作室室长：无题下岭（GitHub: <a href="https://github.com/wutixialing" target="_blank" rel="noopener">wutixialing</a>）</p>
     </section>
 
     <section id="whatforyou" class="reveal">
@@ -670,7 +670,7 @@
       <h2 class="sec">我们的<em>作品</em></h2>
       <p class="sec-sub">项目作品展示 —— 点击卡片查看项目详情</p>
       <div class="works-grid">
-        <a class="card work-card w7" href="https://xiaozongzi-0530.github.io/Chessmate.github.io/" target="_blank" rel="noopener">
+        <a class="card work-card w7" href="https://wutixialing.github.io/Chessmate.github.io/" target="_blank" rel="noopener">
           <div class="work-thumb"><span class="work-badge">♟ 项目作品</span><span class="emoji">♟️</span></div>
           <div class="work-body">
             <h3>Chessmate 国际象棋</h3>
@@ -687,10 +687,10 @@
       <p class="sec-sub">目前的核心成员</p>
       <div class="grid3" id="memberGrid">
         <div class="card member">
-          <div class="avatar">粽</div>
+          <div class="avatar">岭</div>
           <div>
-            <h3>小粽子 <span class="badge-admin">官方管理员</span></h3>
-            <p>工作室室长<br>GitHub: xiaozongzi-0530</p>
+            <h3>无题下岭 <span class="badge-admin">官方管理员</span></h3>
+            <p>工作室室长<br>GitHub: wutixialing</p>
           </div>
         </div>
       </div>
@@ -1137,7 +1137,7 @@
           if (mode === "register") {
             return getDB().then(function (db) {
               var rec = email === ADMIN_EMAIL
-                ? { id: email, hash: h, nick: "小粽子", uid: ADMIN_UID, role: "admin", whips: 0, joined: new Date().toISOString() }
+                ? { id: email, hash: h, nick: "无题下岭", uid: ADMIN_UID, role: "admin", whips: 0, joined: new Date().toISOString() }
                 : { id: email, hash: h, nick: nick, uid: genUID(db), whips: 0, joined: new Date().toISOString() };
               /* 昵称按约定加密后入库 */
               return C.encryptFields(rec, USER_ENC_FIELDS, "user|" + email).then(function (enc) {

@@ -24,7 +24,7 @@ const CODE_TTL_MIN = 10;
 const T_STEP = 6000;    // 单步超时
 const T_TOTAL = 8500;   // 整体超时（Netlify 免费版同步函数上限 10 秒）
 
-const ALLOW_EXACT = ["https://xiaozongzi-0530.github.io"];
+const ALLOW_EXACT = ["https://wutixialing.github.io"];
 const ALLOW_RE = [/^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 
 /* ---------------- 限流：进程内计数，冷启动会重置，只作基础拦截 ---------------- */
