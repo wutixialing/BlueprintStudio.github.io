@@ -1083,13 +1083,17 @@
               var rec = email === ADMIN_EMAIL
                 ? { id: email, hash: h, nick: "无题下岭", uid: ADMIN_UID, role: "admin", whips: 0, joined: new Date().toISOString() }
                 : { id: email, hash: h, nick: nick, uid: genUID(db), whips: 0, joined: new Date().toISOString() };
-              /* 昵称按约定加密后入库 */
+              /* 昵称按约定加密后入库；savedEnc 供后续解密昵称使用
+                 （原写法把 enc 定义在第一个 then 的形参里，第二个 then 访问不到，
+                   导致注册账号已写入却报「网络异常」，用户误以为注册失败） */
+              var savedEnc = null;
               return C.encryptFields(rec, USER_ENC_FIELDS, "user|" + email).then(function (enc) {
+                savedEnc = enc;
                 return apiCall({ action: "register", email: email, hash: h, rec: enc });
               }).then(function (res) {
                 if (!res || !res.ok) { setStatus((res && res.msg) || "注册失败", "err"); return; }
                 setSession(email, res.token);
-                return C.decryptFields(enc, USER_ENC_FIELDS, "user|" + email).then(function (u2) {
+                return C.decryptFields(savedEnc, USER_ENC_FIELDS, "user|" + email).then(function (u2) {
                   showLogged({ email: email, nick: u2.nick, uid: u2.uid });
                   mask.classList.remove("show");
                   setStatus("", "");
