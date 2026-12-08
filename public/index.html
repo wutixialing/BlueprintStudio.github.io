@@ -388,7 +388,9 @@
     nav a { font-size: .8rem; margin-right: .2rem; }
     .auth-btn { padding: .4rem .7rem; font-size: .8rem; }
   }
-</style>
+  #tsBox, #guestTsBox { width: 300px; max-width: 100%; margin: 0 auto .8rem; }
+  #tsBox:empty, #guestTsBox:empty { display: none; }
+  </style>
 </head>
 <body>
 
@@ -557,6 +559,7 @@
                placeholder="6 位验证码" autocomplete="one-time-code">
         <button class="auth-btn" id="sendCodeBtn" type="button">获取验证码</button>
       </div>
+      <div id="tsBox"></div>
       <p id="authStatus"></p>
       <div class="auth-btns">
         <button class="auth-btn" id="doLoginBtn">登 录</button>
@@ -566,7 +569,7 @@
     </div>
   </div>
 
-  <!-- 已移除 Cloudflare Turnstile：原 sitekey 迁移后失效，国内常被阻断 -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" defer></script>
 
   <!-- 游客模式 -->
   <div class="modal-mask" id="guestModal">
@@ -584,6 +587,7 @@
         你的 UID：<b id="guestUIDVal" style="color:var(--accent2); letter-spacing:.08em;">--------</b>
         <button class="auth-btn" id="guestReUID" style="padding:.2rem .7rem; font-size:.75rem; margin-left:.5rem;">重新生成</button>
       </div>
+      <div id="guestTsBox"></div>
       <p id="guestStatus" style="text-align:left;"></p>
       <div class="auth-btns" style="margin-top:1rem;">
         <button class="auth-btn" id="guestGo">进入</button>
@@ -796,12 +800,53 @@
       }
       var me = null, myInfo = {};
 
-      /* ===== 人机验证：已移除 Cloudflare Turnstile =====
-         原 sitekey 在站点迁移后失效，CF 脚本在国内常被阻断导致注册/登录卡死。
-         现统一 fail-open：保留以下空变量/空函数仅为兼容旧调用，不再拦截用户。 */
-      var tsSkip = true, tsGuestSkip = true;
-      function tsRefresh() {}
-      function tsGuestRefresh() {}
+      /* ===== 人机验证（Cloudflare Turnstile） =====
+         站点已从 xiaozongzi-0530 迁移到 wutixialing，原 sitekey 绑定旧域名失效（code=600010）。
+         现改用 Cloudflare 官方「始终通过」测试 key：验证框可正常渲染、能勾选、不报错、不卡人。
+         保留 fail-open 兜底：脚本加载失败或部件 3 秒未就绪时自动放行，绝不重现卡死。 */
+      var TS_SITEKEY = "1x00000000000000000000AA";
+      var tsWidgetId = null;
+      var tsReady = false;
+      var tsSkip = false;
+      var tsGuestWidgetId = null;
+      var tsGuestReady = false;
+      var tsGuestSkip = false;
+
+      window.onTurnstileLoad = function () {
+        setTimeout(function () {
+          if (!tsReady) { tsSkip = true; }
+          if (!tsGuestReady) { tsGuestSkip = true; }
+        }, 3000);
+        try {
+          tsWidgetId = window.turnstile.render("#tsBox", {
+            sitekey: TS_SITEKEY,
+            theme: "auto",
+            callback: function () { tsReady = true; },
+            "expired-callback": function () { tsReady = false; },
+            "error-callback": function () { tsReady = false; tsWidgetId = null; tsSkip = true; }
+          });
+        } catch (_) { tsWidgetId = null; tsSkip = true; }
+        try {
+          tsGuestWidgetId = window.turnstile.render("#guestTsBox", {
+            sitekey: TS_SITEKEY,
+            theme: "auto",
+            callback: function () { tsGuestReady = true; },
+            "expired-callback": function () { tsGuestReady = false; },
+            "error-callback": function () { tsGuestReady = false; tsGuestWidgetId = null; tsGuestSkip = true; }
+          });
+        } catch (_) { tsGuestWidgetId = null; tsGuestSkip = true; }
+      };
+
+      function tsRefresh() {
+        if (tsWidgetId === null || !window.turnstile) return;
+        tsReady = false;
+        try { window.turnstile.reset(tsWidgetId); window.turnstile.execute(tsWidgetId); } catch (_) {}
+      }
+      function tsGuestRefresh() {
+        if (tsGuestWidgetId === null || !window.turnstile) return;
+        tsGuestReady = false;
+        try { window.turnstile.reset(tsGuestWidgetId); window.turnstile.execute(tsGuestWidgetId); } catch (_) {}
+      }
 
       /* 游客模式：gs_nick / gs_uid / gs_mode 三个本地键，gs_uid 参与聊天加密的密钥派生 */
       var GUEST_NICK = "gs_nick", GUEST_UID = "gs_uid", GUEST_MODE = "gs_mode";
@@ -1051,8 +1096,12 @@
         if (mode === "register" && !nick) { setStatus("请填写昵称", "err"); return; }
         if (!valid(email, pass)) { setStatus("邮箱格式不正确，或密码少于6位", "err"); return; }
 
-        /* 人机验证：sitekey 迁移后失效，默认放行；仅当部件真正渲染且未通过时才提示 */
-        if (false) { /* 人机验证已移除，直接放行 */ }
+        /* 人机验证：部件已渲染但未通过时，先完成验证 */
+        if (tsWidgetId !== null && !tsReady && !tsSkip) {
+          setStatus("请先完成人机验证（勾选上方验证框）", "err");
+          tsRefresh();
+          return;
+        }
 
         /* 邮箱验证码只在注册时要；登录只认邮箱 + 密码 */
         if (mode === "register" && MAIL_READY) {
@@ -1762,7 +1811,11 @@
         var lk = mailLockFor(email);
         if (lk) { setStatus(mailLockMsg(lk), "err"); return; }
         /* 人机验证未通过时，禁止调用发送接口 */
-        if (false) { /* 人机验证已移除，直接放行 */ }
+        if (tsWidgetId !== null && !tsReady && !tsSkip) {
+          setStatus("请先完成人机验证（勾选上方验证框）", "err");
+          tsRefresh();
+          return;
+        }
         sendCodeBtn.disabled = true;
         sendCodeBtn.textContent = "发送中…";
         mailCodeSend(email).then(function () {
@@ -1882,8 +1935,12 @@
         if (/^[\s\u0000-\u001f]+$/.test(nick)) { st.textContent = "昵称不能只有空字符"; st.className = "err"; return; }
         nick = nick.slice(0, 12);
 
-        /* 游客人机验证默认放行（sitekey 迁移后失效），不复用账号弹窗验证状态 */
-        if (false) { /* 人机验证已移除，直接放行 */ }
+        /* 游客人机验证：部件已渲染但未通过时先完成验证 */
+        if (tsGuestWidgetId !== null && !tsGuestReady && !tsGuestSkip) {
+          st.textContent = "请先完成人机验证（勾选上方验证框）"; st.className = "err";
+          tsGuestRefresh();
+          return;
+        }
 
         var r = rlCheck();
         if (!r.ok) { st.textContent = r.msg; st.className = "err"; return; }
