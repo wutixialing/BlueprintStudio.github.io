@@ -232,9 +232,6 @@
   }
   #sendCodeBtn:disabled { opacity: .55; cursor: not-allowed; }
 
-  /* Turnstile 人机验证（托管模式：可见勾选框） */
-  #tsBox, #guestTsBox { width: 300px; max-width: 100%; margin: 0 auto .8rem; }
-  #tsBox:empty, #guestTsBox:empty { display: none; }   /* 部件未加载时占位去掉，不留空隙 */
 
   #authStatus { color: var(--muted); font-size: .85rem; min-height: 1.2em; }
   #authStatus.err { color: #ff6b6b; }
@@ -560,7 +557,6 @@
                placeholder="6 位验证码" autocomplete="one-time-code">
         <button class="auth-btn" id="sendCodeBtn" type="button">获取验证码</button>
       </div>
-      <div id="tsBox"></div>
       <p id="authStatus"></p>
       <div class="auth-btns">
         <button class="auth-btn" id="doLoginBtn">登 录</button>
@@ -570,7 +566,7 @@
     </div>
   </div>
 
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" defer></script>
+  <!-- 已移除 Cloudflare Turnstile：原 sitekey 迁移后失效，国内常被阻断 -->
 
   <!-- 游客模式 -->
   <div class="modal-mask" id="guestModal">
@@ -588,7 +584,6 @@
         你的 UID：<b id="guestUIDVal" style="color:var(--accent2); letter-spacing:.08em;">--------</b>
         <button class="auth-btn" id="guestReUID" style="padding:.2rem .7rem; font-size:.75rem; margin-left:.5rem;">重新生成</button>
       </div>
-      <div id="guestTsBox"></div>
       <p id="guestStatus" style="text-align:left;"></p>
       <div class="auth-btns" style="margin-top:1rem;">
         <button class="auth-btn" id="guestGo">进入</button>
@@ -801,56 +796,12 @@
       }
       var me = null, myInfo = {};
 
-      /* ===== 人机验证（Cloudflare Turnstile，托管模式） =====
-         账号与游客各用一个独立部件；脚本加载失败时不阻拦用户（fail-open）。
-         真正校验 secret 需要后端，等自定义域名接入 Worker 后开启。 */
-      var TS_SITEKEY = "0x4AAAAAAF4SrhJkjWnIRl3K";
-      var tsWidgetId = null;
-      var tsReady = false;
-      var tsSkip = true;   /* 默认放行：站点迁移后 sitekey 失效、部件渲染不出，不再拦截注册/登录 */
-      var tsGuestWidgetId = null;
-      var tsGuestReady = false;
-      var tsGuestSkip = true;  /* 同上，游客模式默认放行 */
-
-      window.onTurnstileLoad = function () {
-        /* Cloudflare 兜底：部件渲染 3 秒后仍未通过就放行（默认已放行，仅作双保险） */
-        setTimeout(function () {
-          if (!tsReady) { tsSkip = true; }
-          if (!tsGuestReady) { tsGuestSkip = true; }
-        }, 3000);
-        try {
-          tsWidgetId = window.turnstile.render("#tsBox", {
-            sitekey: TS_SITEKEY,
-            theme: "auto",
-            callback: function () { tsReady = true; },
-            "expired-callback": function () { tsReady = false; },
-            "error-callback": function (code) {
-              tsReady = false; tsWidgetId = null; tsSkip = true;
-            }
-          });
-        } catch (_) { tsWidgetId = null; }
-        try {
-          tsGuestWidgetId = window.turnstile.render("#guestTsBox", {
-            sitekey: TS_SITEKEY,
-            theme: "auto",
-            callback: function () { tsGuestReady = true; },
-            "expired-callback": function () { tsGuestReady = false; },
-            "error-callback": function () { tsGuestReady = false; tsGuestWidgetId = null; }
-          });
-        } catch (_) { tsGuestWidgetId = null; }
-      };
-
-      /* 重置并提前再跑一个，避免旧 token 被复用 */
-      function tsRefresh() {
-        if (tsWidgetId === null || !window.turnstile) return;
-        tsReady = false;
-        try { window.turnstile.reset(tsWidgetId); window.turnstile.execute(tsWidgetId); } catch (_) {}
-      }
-      function tsGuestRefresh() {
-        if (tsGuestWidgetId === null || !window.turnstile) return;
-        tsGuestReady = false;
-        try { window.turnstile.reset(tsGuestWidgetId); window.turnstile.execute(tsGuestWidgetId); } catch (_) {}
-      }
+      /* ===== 人机验证：已移除 Cloudflare Turnstile =====
+         原 sitekey 在站点迁移后失效，CF 脚本在国内常被阻断导致注册/登录卡死。
+         现统一 fail-open：保留以下空变量/空函数仅为兼容旧调用，不再拦截用户。 */
+      var tsSkip = true, tsGuestSkip = true;
+      function tsRefresh() {}
+      function tsGuestRefresh() {}
 
       /* 游客模式：gs_nick / gs_uid / gs_mode 三个本地键，gs_uid 参与聊天加密的密钥派生 */
       var GUEST_NICK = "gs_nick", GUEST_UID = "gs_uid", GUEST_MODE = "gs_mode";
@@ -1101,11 +1052,7 @@
         if (!valid(email, pass)) { setStatus("邮箱格式不正确，或密码少于6位", "err"); return; }
 
         /* 人机验证：sitekey 迁移后失效，默认放行；仅当部件真正渲染且未通过时才提示 */
-        if (tsWidgetId !== null && !tsReady && !tsSkip) {
-          setStatus("正在进行人机验证，请稍候再点一次…");
-          tsRefresh();
-          return;
-        }
+        if (false) { /* 人机验证已移除，直接放行 */ }
 
         /* 邮箱验证码只在注册时要；登录只认邮箱 + 密码 */
         if (mode === "register" && MAIL_READY) {
@@ -1811,11 +1758,7 @@
         var lk = mailLockFor(email);
         if (lk) { setStatus(mailLockMsg(lk), "err"); return; }
         /* 人机验证未通过时，禁止调用发送接口 */
-        if (tsWidgetId !== null && !tsReady && !tsSkip) {
-          setStatus("请先完成上方的人机验证，再获取验证码", "err");
-          tsRefresh();
-          return;
-        }
+        if (false) { /* 人机验证已移除，直接放行 */ }
         sendCodeBtn.disabled = true;
         sendCodeBtn.textContent = "发送中…";
         mailCodeSend(email).then(function () {
@@ -1936,12 +1879,7 @@
         nick = nick.slice(0, 12);
 
         /* 游客人机验证默认放行（sitekey 迁移后失效），不复用账号弹窗验证状态 */
-        if (tsGuestWidgetId !== null && !tsGuestReady && !tsGuestSkip) {
-          st.textContent = "请先完成人机验证，再进入游客模式";
-          st.className = "err";
-          tsGuestRefresh();
-          return;
-        }
+        if (false) { /* 人机验证已移除，直接放行 */ }
 
         var r = rlCheck();
         if (!r.ok) { st.textContent = r.msg; st.className = "err"; return; }
