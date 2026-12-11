@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script>
+/* ===== 全站维护拦截：维修期间所有人不可进入 ===== */
+(function(){
+  if (/[?&]maint=open(?:&|$)/.test(location.search)) return;      /* 管理员临时查看后门 */
+  if (/\/maintenance\.html$/.test(location.pathname)) return;    /* 维护页自身放行 */
+  location.replace('maintenance.html');
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>论坛 · BlueprintStudio</title>
